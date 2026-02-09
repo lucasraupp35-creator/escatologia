@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Filhas da Graça | Secretaria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root{
+    --rosa:#6b3f24;          /* marrom principal */
+    --rosa-claro:#eadfd8;    /* marrom claro / bege */
+    --cinza:#f5f2ef;         /* fundo geral */
+    --escuro:#3b2a21;        /* textos */
+}
+
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:"Segoe UI",sans-serif;
+    background:var(--cinza);
+    display:flex;
+    min-height:100vh;
+}
+
+
+.menu button{
+    width:100%;
+    padding:14px;
+    margin-bottom:10px;
+    border:none;
+    background:var(--cinza);
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    text-align:left;
+    font-weight:600;
+    color:var(--escuro);
+}
+
+.menu button.active{
+    background:var(--rosa);
+    color:white;
+}
+
+/* CONTEÚDO */
+main{
+    flex:1;
+    padding:30px;
+}
+
+.card{
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:25px;
+    box-shadow:0 8px 30px rgba(0,0,0,.06);
+}
+
+h2,h3{
+    color:var(--rosa);
+    margin-top:0;
+}
+
+/* FORMULÁRIOS */
+input,select,button{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    font-size:15px;
+}
+
+button{
+    background:var(--rosa);
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+button.danger{background:#8a2d5f}
+
+button.print{background:#666}
+
+/* TABELA */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:var(--rosa-claro);
+}
+
+/* RESUMO */
+.resumo{
+    background:var(--rosa-claro);
+    padding:12px;
+    border-radius:10px;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+/* IMPRESSÃO */
+@media print{
+    aside{display:none}
+    main{padding:0}
+    button{display:none}
+}
+
+body{
+    flex-direction:column;
+}
+
+.topo{
+    background:white;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    padding:10px;
+}
+
+.logo-area{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.logo-area img{
+    width:50px;
+}
+
+.logo-area h2{
+    margin:0;
+    color:var(--rosa);
+}
+
+.menu{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+    overflow-x:auto;
+}
+
+.menu button{
+    min-width:120px;
+    text-align:center;
+    margin:0;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width:700px){
+    .menu button{
+        font-size:14px;
+        padding:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside>
+    <header class="topo">
+    <div class="logo-area">
+        <img src="https://i.imgur.com/fWPx22x_d.webp?maxwidth=128&shape=square">
+        <h2>Secretaria</h2>
+    </div>
+
+    <nav class="menu">
+        <button class="active" onclick="abrir('arquivo',this)">📁 Arquivo</button>
+        <button onclick="abrir('cadastro',this)">👩 Cadastro</button>
+        <button onclick="abrir('chamada',this)">📋 Chamada</button>
+        <button onclick="abrir('relatorio',this)">📊 Relatório</button>
+    </nav>
+</header>
+</aside>
+
+<main>
+
+<div id="arquivo" class="tela">
+    <div class="card">
+        <h2>Arquivo de Dados</h2>
+        <button onclick="criarArquivo()">Criar arquivo JSON</button>
+        <button onclick="selecionarArquivo()">Selecionar arquivo JSON</button>
+    </div>
+</div>
+
+<div id="cadastro" class="tela" style="display:none">
+    <div class="card">
+        <h2>Cadastro de Irmãs</h2>
+        <button class="print" onclick="window.print()">🖨️ Imprimir</button>
+
+        <input id="pesquisaIrma" placeholder="Pesquisar irmã" oninput="renderIrmas()">
+        <input id="nome" placeholder="Nome completo">
+        <input id="aniversario" type="date">
+        <input id="telefone" placeholder="Telefone">
+
+        <select id="filtro" onchange="renderIrmas()">
+            <option value="alfabetico">Ordem alfabética</option>
+            <option value="aniversario">Aniversário mais próximo</option>
+        </select>
+
+        <button onclick="cadastrarIrma()">Cadastrar</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+					<th>Aniversário</th>
+                    <th>Telefone</th>
+                    <th>P</th>
+                    <th>F</th>
+                    <th>Obs.</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="listaIrmas"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="chamada" class="tela" style="display:none">
+    <div class="card">
+        <h2>Chamada</h2>
+        <input type="date" id="dataChamada">
+        <button onclick="criarChamada()">Criar chamada</button>
+
+        <select id="listaChamadas" onchange="abrirChamada()">
+            <option value="">Abrir chamada</option>
+        </select>
+
+        <div id="areaChamada"></div>
+    </div>
+</div>
+
+<div id="relatorio" class="tela" style="display:none">
+    <div class="card">
+        <h2>Relatório Mensal</h2>
+        <input type="month" id="mesRelatorio">
+        <button onclick="gerarRelatorio()">Gerar relatório</button>
+        <button class="print" onclick="window.print()">🖨️ Imprimir</button>
+        <div id="resultadoRelatorio"></div>
+    </div>
+</div>
+
+</main>
+
+<script>
+let dados={irmas:[],chamadas:{}},fileHandle=null;
+
+function abrir(id,btn){
+    document.querySelectorAll('.tela').forEach(t=>t.style.display='none');
+    document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).style.display='block';
+    btn.classList.add('active');
+}
+
+/* ===== O RESTANTE DO JS É O MESMO QUE VOCÊ JÁ TEM ===== */
+/* Pode reaproveitar exatamente o mesmo script de lógica */
+
+function gerarId() {
+    return Math.random().toString(36).substr(2, 9);
+}
+
+function formatarDataBR(dataISO) {
+    if (!dataISO) return "";
+    const [ano, mes, dia] = dataISO.split("-");
+    return `${dia}/${mes}/${ano.slice(2)}`;
+}
+
+function formatarParaISO(dataBR) {
+    if (!dataBR) return "";
+    const [dia, mes, ano] = dataBR.split("/");
+    return `20${ano}-${mes}-${dia}`;
+}
+
+/* ===== ARQUIVO ===== */
+async function criarArquivo() {
+    fileHandle = await window.showSaveFilePicker({
+        types: [{ description: "JSON", accept: { "application/json": [".json"] } }]
+    });
+    salvar();
+}
+
+async function selecionarArquivo() {
+    [fileHandle] = await window.showOpenFilePicker({
+        types: [{ description: "JSON", accept: { "application/json": [".json"] } }]
+    });
+    const file = await fileHandle.getFile();
+    dados = JSON.parse(await file.text());
+    recalcularTotais();
+    renderTudo();
+}
+
+async function salvar() {
+    if (!fileHandle) return;
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(dados, null, 2));
+    await w.close();
+}
+
+/* ===== CADASTRO ===== */
+function cadastrarIrma() {
+    if (!nome.value) return;
+    dados.irmas.push({
+        id: gerarId(),
+        nome: nome.value,
+        aniversario: aniversario.value,
+        telefone: telefone.value,
+        presencas: 0,
+        faltas: 0,
+        observacao: ""
+    });
+    nome.value = aniversario.value = telefone.value = "";
+    renderIrmas();
+    salvar();
+}
+
+function diasParaAniversario(data) {
+    if (!data) return null;
+
+    const hoje = new Date();
+    const [ano, mes, dia] = data.split("-");
+    let prox = new Date(hoje.getFullYear(), mes - 1, dia);
+
+    if (prox < hoje) {
+        prox = new Date(hoje.getFullYear() + 1, mes - 1, dia);
+    }
+
+    const diff = Math.ceil((prox - hoje) / (1000 * 60 * 60 * 24));
+    return diff;
+}
+
+function renderIrmas() {
+    listaIrmas.innerHTML = "";
+
+    let irmas = [...dados.irmas];
+    const termo = pesquisaIrma.value.toLowerCase();
+    const filtro = document.getElementById("filtro").value;
+
+    if (termo) {
+        irmas = irmas.filter(i => i.nome.toLowerCase().includes(termo));
+    }
+
+    if (filtro === "alfabetico") {
+        irmas.sort((a, b) => a.nome.localeCompare(b.nome));
+    }
+
+    if (filtro === "aniversario") {
+        irmas.sort((a, b) => {
+            const da = diasParaAniversario(a.aniversario) ?? 9999;
+            const db = diasParaAniversario(b.aniversario) ?? 9999;
+            return da - db;
+        });
+    }
+
+    irmas.forEach(i => {
+        const dias = diasParaAniversario(i.aniversario);
+        let textoAniv = "";
+
+        if (dias !== null) {
+            if (dias === 0) textoAniv = "🎉 Hoje!";
+            else textoAniv = `🎂 Faltam ${dias} dias`;
+        }
+
+        listaIrmas.innerHTML += `
+        <tr>
+            <td>${i.nome}</td>
+<td>
+    ${formatarDataBR(i.aniversario)}
+    <div style="font-size:13px;color:#8a2d5f">${textoAniv}</div>
+</td>
+<td>${i.telefone || ""}</td>
+<td>${i.presencas}</td>
+<td>${i.faltas}</td>
+<td>
+                <input value="${i.observacao}" 
+                onchange="i.observacao=this.value;salvar()">
+            </td>
+            <td>
+                <button onclick="editarIrma('${i.id}')">Editar</button>
+                <button class="danger" onclick="excluirIrma('${i.id}')">Excluir</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function editarIrma(id) {
+    const i = dados.irmas.find(x => x.id === id);
+    if (!i) return;
+
+    i.nome = prompt("Nome:", i.nome) || i.nome;
+    let novo = prompt("Aniversário (DD/MM/AA):", formatarDataBR(i.aniversario));
+    i.aniversario = novo ? formatarParaISO(novo) : i.aniversario;
+    i.telefone = prompt("Telefone:", i.telefone) || i.telefone;
+    i.observacao = prompt("Observação:", i.observacao) || i.observacao;
+
+    salvar();
+    renderIrmas();
+}
+
+function excluirIrma(id) {
+    if (!confirm("Excluir irmã?")) return;
+    dados.irmas = dados.irmas.filter(i => i.id !== id);
+    salvar();
+    renderIrmas();
+}
+
+/* ===== CHAMADAS ===== */
+function criarChamada() {
+    const d = dataChamada.value;
+    if (!d) return;
+    dados.chamadas[d] = {
+        lista: dados.irmas.map(i => ({
+            nome: i.nome,
+            irmaId: i.id,
+            status: null
+        }))
+    };
+    salvar();
+    atualizarChamadas();
+    renderChamada(d);
+}
+
+function atualizarChamadas() {
+    listaChamadas.innerHTML = `<option value="">Abrir chamada</option>`;
+    Object.keys(dados.chamadas).forEach(d => {
+        listaChamadas.innerHTML += `<option value="${d}">${formatarDataBR(d)}</option>`;
+    });
+}
+
+function abrirChamada() {
+    if (listaChamadas.value) renderChamada(listaChamadas.value);
+}
+
+function marcarStatus(d, idx, status) {
+    dados.chamadas[d].lista[idx].status = status;
+    recalcularTotais();
+    salvar();
+    renderChamada(d);
+    renderIrmas();
+}
+
+function renderChamada(d) {
+    const c = dados.chamadas[d];
+    let p=0,f=0;
+    let html = `<h3>${formatarDataBR(d)}</h3><table><tr><th>Nome</th><th>Status</th></tr>`;
+    c.lista.forEach((i,idx)=>{
+        if(i.status==="presente")p++;
+        if(i.status==="falta")f++;
+        html+=`
+        <tr>
+            <td>${i.nome}</td>
+            <td>
+                <input type="checkbox" ${i.status==="presente"?"checked":""}
+                onchange="marcarStatus('${d}',${idx},'presente')"> Presente
+                <input type="checkbox" ${i.status==="falta"?"checked":""}
+                onchange="marcarStatus('${d}',${idx},'falta')"> Falta
+            </td>
+        </tr>`;
+    });
+    html+=`</table><div class="resumo">Presentes: ${p} | Faltas: ${f}</div>`;
+    areaChamada.innerHTML = html;
+}
+
+function recalcularTotais() {
+    dados.irmas.forEach(i => i.presencas = i.faltas = 0);
+    Object.values(dados.chamadas).forEach(c => {
+        c.lista.forEach(l => {
+            const i = dados.irmas.find(x => x.id === l.irmaId);
+            if (!i) return;
+            if (l.status === "presente") i.presencas++;
+            if (l.status === "falta") i.faltas++;
+        });
+    });
+}
+
+/* ===== RELATÓRIO ===== */
+function gerarRelatorio() {
+    const mes = mesRelatorio.value;
+    if (!mes) return;
+
+    let chamadasMes = Object.entries(dados.chamadas)
+        .filter(([d]) => d.startsWith(mes));
+
+    let totalP=0, totalF=0;
+    let resumo = {};
+    dados.irmas.forEach(i => resumo[i.id]={nome:i.nome,p:0,f:0});
+
+    chamadasMes.forEach(([_,c])=>{
+        c.lista.forEach(l=>{
+            if(!resumo[l.irmaId])return;
+            if(l.status==="presente"){resumo[l.irmaId].p++;totalP++;}
+            if(l.status==="falta"){resumo[l.irmaId].f++;totalF++;}
+        });
+    });
+
+    let html = `<div class="resumo">
+        Reuniões: ${chamadasMes.length}<br>
+        Presenças: ${totalP}<br>
+        Faltas: ${totalF}
+    </div>
+    <table><tr><th>Nome</th><th>Presenças</th><th>Faltas</th><th>%</th></tr>`;
+
+    Object.values(resumo).forEach(i=>{
+        let t=i.p+i.f;
+        let perc=t?((i.p/t)*100).toFixed(1):0;
+        html+=`<tr><td>${i.nome}</td><td>${i.p}</td><td>${i.f}</td><td>${perc}%</td></tr>`;
+    });
+
+    html+="</table>";
+    resultadoRelatorio.innerHTML = html;
+}
+
+function renderTudo() {
+    renderIrmas();
+    atualizarChamadas();
+}
+</script>
+
+</body>
+</html>
